@@ -38,7 +38,7 @@ env:
   VERBOSE_MODE: ${{ inputs.verbose_mode }}
   PRINT_LOGS: ${{ inputs.print_logs }}
   LOG_DIR: ./logs
-  STUFF_REPO: "https://github.com/yandex-praktikum/plus-smart-home-tech.git"
+  STUFF_REPO: "https://git.sourcecraft.dev/practicum/tests-plus-smart-home-tech.git"
   STUFF_BRANCH: "ci"
   STUFF_PATH: .github/workflows/stuff
   POSTGRES_USER: postgres
@@ -63,7 +63,8 @@ jobs:
           echo "$STUFF_PATH/*" >> .git/info/sparse-checkout
 
           # Клонируем только нужную папку
-          git pull --depth=1 origin "$STUFF_BRANCH"
+          GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false \
+            git -c credential.helper= -c http.extraHeader= pull --depth=1 origin "$STUFF_BRANCH"
           
           mkdir -p "../${STUFF_PATH}"
           
@@ -122,8 +123,9 @@ jobs:
           git config core.sparseCheckout true
           echo "$STUFF_PATH/*" >> .git/info/sparse-checkout
           
-          # Клонируем только нужную папку с аутентификацией
-          git pull --depth=1 "https://x-access-token:${GH_TOKEN}@${STUFF_REPO#https://}" "$STUFF_BRANCH"
+          # Получаем только нужную папку из публичного SourceCraft без ключа
+          GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false \
+            git -c credential.helper= -c http.extraHeader= pull --depth=1 origin "$STUFF_BRANCH"
           
           mkdir -p "../${STUFF_PATH}"
 
